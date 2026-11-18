@@ -80,6 +80,7 @@ class MainActivity : ComponentActivity() {
                     ) {
                         Navigation(
                             notificationViewModel = notificationViewModel,
+                            chatViewModel = chatViewModel,
                             navController = navController,
                             modifier = Modifier.fillMaxSize()
                         )

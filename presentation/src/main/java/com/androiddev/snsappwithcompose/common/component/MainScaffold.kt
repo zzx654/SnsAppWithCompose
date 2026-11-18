@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.androiddev.snsappwithcompose.feature.chat.ChatViewModel
+import com.androiddev.snsappwithcompose.feature.chat.chatnotification.ChatNotificationScreen
 
 import com.androiddev.snsappwithcompose.feature.home.tags.TagViewModel
 import com.androiddev.snsappwithcompose.feature.home.user.UserViewModel
@@ -41,7 +42,7 @@ import com.androiddev.snsappwithcompose.feature.notification.NotificationViewMod
 @Composable
 fun MainScaffold(
     rootNavController: NavHostController,
-    startTab: Screen = Screen.HomeScreen,
+    startTab: Screen = HomeScreen,
     tagViewModel: TagViewModel,
     userViewModel: UserViewModel,
     notificationViewModel: NotificationViewModel,
@@ -92,7 +93,7 @@ fun MainScaffold(
             startDestination = startTab,
             modifier = Modifier.padding(paddingValues)
         ) {
-            composable<Screen.HomeScreen> {
+            composable<HomeScreen> {
                 BackHandler(true) {
                 }
                 HomeScreen(
@@ -110,6 +111,10 @@ fun MainScaffold(
             composable<Screen.ChatNotificationScreen> {
                 BackHandler(true) {
                 }
+                ChatNotificationScreen(
+                    viewModel = chatViewModel,
+                    navController = rootNavController
+                )
             }
         }
 
