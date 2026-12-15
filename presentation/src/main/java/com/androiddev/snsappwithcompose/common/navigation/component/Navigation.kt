@@ -44,6 +44,9 @@ import com.androiddev.snsappwithcompose.feature.userprofile.UserProfileViewModel
 import kotlinx.coroutines.flow.collectLatest
 import androidx.navigation.compose.navigation
 import com.androiddev.snsappwithcompose.feature.PostDetail.VisualMediaScreen
+import com.androiddev.snsappwithcompose.feature.chat.ChatViewModel
+import com.androiddev.snsappwithcompose.feature.chat.chatnotification.ChatRequestPendingHandler
+import com.androiddev.snsappwithcompose.feature.chat.chatrequests.ChatRequestsScreen
 import com.androiddev.snsappwithcompose.feature.mediaviewer.imageviewer.ImageViewerScreen
 import com.androiddev.snsappwithcompose.feature.mediaviewer.videoviewer.VideoViewerScreen
 import com.androiddev.snsappwithcompose.feature.upload_post.UploadPostViewModel
@@ -54,7 +57,11 @@ import com.androiddev.snsappwithcompose.feature.upload_post.VisualMediaEditScree
 @RequiresApi(Build.VERSION_CODES.N)
 @SuppressLint("UnrememberedGetBackStackEntry", "NewApi")
 @Composable
-fun Navigation(notificationViewModel: NotificationViewModel,navController: NavHostController,modifier:Modifier) {
+fun Navigation(
+    notificationViewModel: NotificationViewModel,
+    chatViewModel: ChatViewModel,
+    navController: NavHostController,
+    modifier:Modifier) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentUserViewModel: CurrentUserViewModel = androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()
     val pending by notificationViewModel.pending.collectAsState()
@@ -67,6 +74,33 @@ fun Navigation(notificationViewModel: NotificationViewModel,navController: NavHo
         isSignedIn = isSignedIn,
         isHomeReady = isHomeReady
     )
+    ChatRequestPendingHandler(
+        chatViewModel = chatViewModel,
+        isSignedIn = isSignedIn,
+        isHomeReady = isHomeReady
+    )
+    LaunchedEffect(Unit) {
+        chatViewModel.eventFlow.collectLatest { event ->
+            when(event){
+                is UiEvent.ShowToast -> {
+                    Toast.makeText(context, event.message.asString(context), Toast.LENGTH_SHORT).also {
+                        it.setGravity(Gravity.BOTTOM, 0, 130)
+                        it.show()
+                    }
+                }
+                is UiEvent.navigate -> {
+                    navController.navigate(event.screen) {
+                        launchSingleTop = true
+                    }
+                }
+                is UiEvent.popBackStack -> {
+                    navController.popBackStack()
+                }
+                else -> null
+            }
+        }
+    }
+
     LaunchedEffect(Unit) {
         notificationViewModel.eventFlow.collectLatest { event ->
             when(event){
@@ -88,6 +122,7 @@ fun Navigation(notificationViewModel: NotificationViewModel,navController: NavHo
             }
         }
     }
+
     NavHost(
         modifier = modifier,navController = navController,
         startDestination = Screen.InitScreen
@@ -111,6 +146,7 @@ fun Navigation(notificationViewModel: NotificationViewModel,navController: NavHo
                 tagViewModel = tagViewModel,
                 userViewModel = userViewModel,
                 notificationViewModel = notificationViewModel,
+                chatViewModel = chatViewModel,
                 onHomeReadyChange = {
                     isHomeReady = it
                 }
@@ -233,6 +269,13 @@ fun Navigation(notificationViewModel: NotificationViewModel,navController: NavHo
                 currentUserViewModel = currentUserViewModel,
                 navController = navController,
                 navBackStackEntry = it,
+            )
+        }
+        composable<Screen.ChatRequestsScreen> {
+            BackHandler(true) {
+            }
+            ChatRequestsScreen(
+                navController = navController
             )
         }
         composable<Screen.UserProfileScreen> {
