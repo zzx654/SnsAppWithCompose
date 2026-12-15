@@ -383,27 +383,30 @@ class PostDetailsViewModel @Inject constructor(
             is PostDetailEvent.RequestChat -> {
                 postDetailUiState.value.post?.let {
                     requestChat(
-                        myUserId = event.myUserId,
-                        postId = it.postId.toLong()
+                        postId = it.postId
                     )
                 }
             }
 
         }
     }
-    private fun requestChat(myUserId:Long, postId:Long, commentId:Long? = null) {
+    private fun requestChat(postId:Long, commentId:Long? = null) {
         viewModelScope.launch {
-            chatUseCases.createChatRequest(
-                targetUserId = myUserId,
-                postId = postId,
-                commentId = commentId
-            ).collect { result ->
-                result.handle(
-                    onSuccessUnit = {
+            postDetailUiState.value.post?.let {
+                chatUseCases.createChatRequest(
+                    targetUserId = it.userId,
+                    postId = postId,
+                    commentId = commentId
+                ).collect { result ->
+                    result.handle(
+                        onSuccessUnit = {
+                            setEvent(
+                                UiEvent.ShowToast(UiText.StringResource(R.string.chat_request_complete))
+                            )
+                        }
+                    )
 
-                    }
-                )
-
+                }
             }
         }
 
@@ -467,8 +470,7 @@ class PostDetailsViewModel @Inject constructor(
             CommentOption.RequestChat -> {
                 postDetailUiState.value.post?.let {
                     requestChat(
-                        myUserId = myUserId,
-                        postId = it.postId.toLong(),
+                        postId = it.postId,
                         commentId = commentId )
                 }
 

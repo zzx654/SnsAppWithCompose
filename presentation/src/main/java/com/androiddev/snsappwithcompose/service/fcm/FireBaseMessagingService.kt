@@ -72,11 +72,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             if (chatRequestIdStr != null) {
                 //채팅요청 FCM
                 id = chatRequestIdStr.toLongOrNull() ?: return
-                intent = Intent(this, MainActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    putExtra(FcmKeys.CHAT_REQUEST_ID, id)
-                    putExtra(FcmKeys.EXTRA_JSON, extraJson)
-                }
+
                 val extra = Gson().fromJson(extraJson, ChatRequestExtra::class.java)
                 val chatRequestItem = ChatRequest(
                     id = id,
@@ -93,13 +89,6 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             } else {
                 //채팅외 Notification
                 id = data[FcmKeys.NOTIFICATION_ID]?.toLong() ?: return
-
-                intent = Intent(this, MainActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    putExtra(FcmKeys.NOTIFICATION_ID,id)
-                    putExtra(FcmKeys.TYPE, type)
-                    putExtra(FcmKeys.EXTRA_JSON, extraJson)
-                }
                 val extra = Gson().fromJson(extraJson, NotificationExtra::class.java)
                 val notificationItem = Notification(
                     id = id,
@@ -111,6 +100,12 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
                 )
                 // EventBus로 전달
                 NotificationEventBus.emit(notificationItem)
+            }
+            intent = Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra(FcmKeys.CHAT_REQUEST_ID, id)
+                putExtra(FcmKeys.TYPE, type)
+                putExtra(FcmKeys.EXTRA_JSON, extraJson)
             }
             val pendingIntent = PendingIntent.getActivity(
                 this,

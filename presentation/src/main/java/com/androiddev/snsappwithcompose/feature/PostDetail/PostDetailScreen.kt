@@ -132,7 +132,7 @@ fun PostDetailScreen(
             MenuItem(getString(context,R.string.request_chat)) {
                 userId?.let {
                     postViewModel.onPostDetailEvent(
-                        PostDetailEvent.RequestChat(it.toLong())
+                        PostDetailEvent.RequestChat
                     )
                 }
 

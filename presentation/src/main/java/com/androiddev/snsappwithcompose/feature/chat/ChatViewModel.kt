@@ -10,6 +10,8 @@ import com.androiddev.domain.model.ChatRequest
 import com.androiddev.domain.model.Notification
 import com.androiddev.domain.use_case.chat.ChatUseCases
 import com.androiddev.snsappwithcompose.common.base.BaseViewModel
+import com.androiddev.snsappwithcompose.common.base.UiEvent
+import com.androiddev.snsappwithcompose.common.navigation.component.Screen
 import com.androiddev.snsappwithcompose.feature.notification.NotificationEventBus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
@@ -85,6 +87,9 @@ class ChatViewModel @Inject constructor(
         }
     }.cachedIn(viewModelScope)
 
+    private val _chatRequestPendingExist = MutableStateFlow<Boolean>(false)
+    val chatRequestPendingExist = _chatRequestPendingExist.asStateFlow()
+
     val chatRequestsCount: StateFlow<Int> = combine(
         _serverChatRequestsCount,
         _fcmChatRequests,
@@ -109,6 +114,19 @@ class ChatViewModel @Inject constructor(
                 addChatRequest(it)
             }
         }
+    }
+    fun setChatRequestPending() {
+        _chatRequestPendingExist.value = true
+    }
+    fun consumeChatRequestPending() {
+        _chatRequestPendingExist.value = false
+        viewModelScope.launch {
+            setEvent(
+                UiEvent.navigate(Screen.ChatRequestsScreen)
+            )
+        }
+
+        //chatRequest리스트 화면 이동로직
     }
     private fun fetchChatRequestsCount() {
         viewModelScope.launch {

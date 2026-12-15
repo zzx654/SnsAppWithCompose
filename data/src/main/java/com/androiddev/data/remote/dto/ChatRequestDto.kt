@@ -11,8 +11,7 @@ data class ChatRequestDto (
     val requesternickname: String?,
     val requesterprofileimage: String?,
     val requestergender: String?,
-    val postcontent: String?,
-    val commentcontent: String?
+    val content: String?
 )
 
 fun ChatRequestDto.toDomain(
@@ -25,6 +24,5 @@ fun ChatRequestDto.toDomain(
     requesterNickname = requesternickname,
     requesterProfileimage = requesterprofileimage,
     requesterGender = requestergender,
-    postContent = postcontent,
-    commentContent = commentcontent
+    content = content
 )

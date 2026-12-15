@@ -45,6 +45,8 @@ import kotlinx.coroutines.flow.collectLatest
 import androidx.navigation.compose.navigation
 import com.androiddev.snsappwithcompose.feature.PostDetail.VisualMediaScreen
 import com.androiddev.snsappwithcompose.feature.chat.ChatViewModel
+import com.androiddev.snsappwithcompose.feature.chat.chatnotification.ChatRequestPendingHandler
+import com.androiddev.snsappwithcompose.feature.chat.chatrequests.ChatRequestsScreen
 import com.androiddev.snsappwithcompose.feature.mediaviewer.imageviewer.ImageViewerScreen
 import com.androiddev.snsappwithcompose.feature.mediaviewer.videoviewer.VideoViewerScreen
 import com.androiddev.snsappwithcompose.feature.upload_post.UploadPostViewModel
@@ -72,6 +74,33 @@ fun Navigation(
         isSignedIn = isSignedIn,
         isHomeReady = isHomeReady
     )
+    ChatRequestPendingHandler(
+        chatViewModel = chatViewModel,
+        isSignedIn = isSignedIn,
+        isHomeReady = isHomeReady
+    )
+    LaunchedEffect(Unit) {
+        chatViewModel.eventFlow.collectLatest { event ->
+            when(event){
+                is UiEvent.ShowToast -> {
+                    Toast.makeText(context, event.message.asString(context), Toast.LENGTH_SHORT).also {
+                        it.setGravity(Gravity.BOTTOM, 0, 130)
+                        it.show()
+                    }
+                }
+                is UiEvent.navigate -> {
+                    navController.navigate(event.screen) {
+                        launchSingleTop = true
+                    }
+                }
+                is UiEvent.popBackStack -> {
+                    navController.popBackStack()
+                }
+                else -> null
+            }
+        }
+    }
+
     LaunchedEffect(Unit) {
         notificationViewModel.eventFlow.collectLatest { event ->
             when(event){
@@ -93,6 +122,7 @@ fun Navigation(
             }
         }
     }
+
     NavHost(
         modifier = modifier,navController = navController,
         startDestination = Screen.InitScreen
@@ -239,6 +269,13 @@ fun Navigation(
                 currentUserViewModel = currentUserViewModel,
                 navController = navController,
                 navBackStackEntry = it,
+            )
+        }
+        composable<Screen.ChatRequestsScreen> {
+            BackHandler(true) {
+            }
+            ChatRequestsScreen(
+                navController = navController
             )
         }
         composable<Screen.UserProfileScreen> {

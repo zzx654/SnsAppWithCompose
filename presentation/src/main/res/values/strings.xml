@@ -148,6 +148,8 @@
     <string name="chat_request_count">%1$d >"</string>
     <string name="chat_request"></string>
 
+    <string name="chat_request_complete">채팅요청이 완료되었습니다</string>
+
 
 
 

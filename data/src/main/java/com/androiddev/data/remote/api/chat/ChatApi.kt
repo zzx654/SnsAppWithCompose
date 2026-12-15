@@ -12,7 +12,6 @@ import retrofit2.http.POST
 
 interface ChatApi {
 
-    @FormUrlEncoded
     @POST("chat/getChatRequestsCount")
     suspend fun getChatRequestsCount(
     ): Response<BaseApiResponse<ChatRequestsCountDto>>
