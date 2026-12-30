@@ -12,5 +12,5 @@ interface ChatRepository {
         targetUserId: Long,
         postId: Long?,
         commentId: Long?
-    ): Flow<Resource<Unit>>
+    ): Flow<Resource<Boolean>>
 }

@@ -12,7 +12,7 @@ class CreateChatRequest @Inject constructor(
         targetUserId: Long,
         postId: Long? = null,
         commentId: Long? = null
-    ): Flow<Resource<Unit>> = repository.createChatRequest(
+    ): Flow<Resource<Boolean>> = repository.createChatRequest(
         targetUserId = targetUserId,
         postId = postId,
         commentId = commentId

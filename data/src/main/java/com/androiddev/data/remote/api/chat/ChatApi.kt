@@ -1,6 +1,7 @@
 package com.androiddev.data.remote.api.chat
 
 import com.androiddev.data.remote.BaseApiResponse
+import com.androiddev.data.remote.dto.ChatRequestResultDto
 import com.androiddev.data.remote.dto.ChatRequestsCountDto
 import com.androiddev.data.remote.dto.ChatRequestsDto
 import com.androiddev.data.remote.dto.NotificationsDto
@@ -22,7 +23,7 @@ interface ChatApi {
         @Field("targetuserid") targetuserid: Long,
         @Field("postid") postid: Long?,
         @Field("commentid") commentid: Long?
-    ): Response<BaseApiResponse<Unit>>
+    ): Response<BaseApiResponse<ChatRequestResultDto>>
 
     @FormUrlEncoded
     @POST("chat/getChatRequests")

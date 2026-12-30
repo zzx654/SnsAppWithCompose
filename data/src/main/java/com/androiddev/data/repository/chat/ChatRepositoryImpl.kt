@@ -31,7 +31,7 @@ class ChatRepositoryImpl @Inject constructor(
         targetUserId: Long,
         postId: Long?,
         commentId: Long?
-    ): Flow<Resource<Unit>> = safeApiCall(
+    ): Flow<Resource<Boolean>> = safeApiCall(
         apiCall = {
             api.createChatRequest(
                 targetuserid = targetUserId,
@@ -40,6 +40,7 @@ class ChatRepositoryImpl @Inject constructor(
             )
         },
         mapToResource = {
+            it.toDomain()
         }
     )
 }

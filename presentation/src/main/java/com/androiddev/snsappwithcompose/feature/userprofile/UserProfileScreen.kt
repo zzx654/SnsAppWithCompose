@@ -50,6 +50,7 @@ import androidx.navigation.toRoute
 import coil3.imageLoader
 import coil3.request.crossfade
 import coil3.util.DebugLogger
+import com.androiddev.domain.model.ChatState
 import com.androiddev.domain.model.MediaPost
 import com.androiddev.snsappwithcompose.R
 import com.androiddev.snsappwithcompose.common.component.CenterAlignedTopBar
@@ -91,13 +92,14 @@ fun UserProfileScreen(
     val focusManager = LocalFocusManager.current
 
 
-    val userInfoState = userViewModel.userInfo.value
-    val isFollowing = remember(userInfoState, userStateMap) {
-        val userId = userInfoState?.userId
+    //val userInfoState = userViewModel.userInfo.value
+    val profileUiState by userViewModel.profileUiState.collectAsStateWithLifecycle()
+    val isFollowing = remember(profileUiState, userStateMap) {
+        val userId = profileUiState.user?.userId
         if (userId != null && userStateMap.containsKey(userId)) {
             userStateMap[userId]?.following == 1
         } else {
-            userInfoState?.following == 1
+            profileUiState.isFollowing
         }
     }
     val openMediaViewer: (List<MediaPost>, Int, UserContent) -> Unit =
@@ -133,7 +135,7 @@ fun UserProfileScreen(
                 color = MaterialTheme.colorScheme.surface
             ) {
                 CenterAlignedTopBar(
-                    title = userInfoState?.nickname ?: "",
+                    title = profileUiState.user?.nickname ?: "",
                     onBackClick = {
                         navController.popBackStack()
                     }
@@ -156,7 +158,7 @@ fun UserProfileScreen(
 
                 UserProfileHeader(
                     modifier = Modifier.padding(horizontal = 19.dp),
-                    user = userInfoState,
+                    user = profileUiState.user,
                     imageLoader = imageLoader
                 )
 
@@ -166,11 +168,13 @@ fun UserProfileScreen(
                     modifier = Modifier.padding(horizontal = 19.dp),
                     isFollowing = isFollowing,
                     toggleFollow = {
-                        userInfoState?.let {
+                        profileUiState.user?.let {
                             userViewModel.onEvent(UserEvent.ToggleFollowUser(it))
                         }
 
-                    }
+                    },
+                    chatState = profileUiState.chatState,
+                    onChatClick = { userViewModel.onEvent(UserEvent.ClickChatButton)}
                 )
 
                 Spacer(modifier = Modifier.height(40.dp))
@@ -272,6 +276,7 @@ fun ActionButton(
     text: String,
     icon: ImageVector,
     isPrimary: Boolean,
+    enabled: Boolean = true,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -281,6 +286,7 @@ fun ActionButton(
     androidx.compose.material3.Button(
         onClick = onClick,
         modifier = modifier,
+        enabled = enabled,
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = contentColor
@@ -300,7 +306,9 @@ fun ActionButton(
 fun ActionSection(
     modifier:Modifier = Modifier,
     isFollowing:Boolean,
-    toggleFollow:() -> Unit
+    chatState: ChatState,
+    toggleFollow:() -> Unit,
+    onChatClick: () ->Unit
 ) {
     //var isFollowing by remember { mutableStateOf(false) }
 
@@ -318,10 +326,11 @@ fun ActionSection(
         )
 
         ActionButton(
-            text = "Message",
+            text = chatState.buttonText,
             icon = Icons.Default.Email,
+            enabled = chatState.isEnabled,
             isPrimary = false,
-            onClick = { /* 채팅 */ },
+            onClick = {  onChatClick() },
             modifier = Modifier.weight(1f)
         )
     }
