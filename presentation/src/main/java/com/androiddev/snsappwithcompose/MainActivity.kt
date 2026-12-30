@@ -28,6 +28,7 @@ import com.androiddev.snsappwithcompose.ui.theme.SnsAppWithComposeTheme
 import dagger.hilt.android.AndroidEntryPoint
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import com.androiddev.snsappwithcompose.feature.chat.ChatViewModel
 import com.androiddev.snsappwithcompose.feature.notification.NotificationViewModel
 import com.androiddev.snsappwithcompose.feature.notification.PendingNotification
 import com.androiddev.snsappwithcompose.service.fcm.FcmKeys
@@ -35,6 +36,7 @@ import com.androiddev.snsappwithcompose.service.fcm.FcmKeys
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val notificationViewModel: NotificationViewModel by viewModels()
+    private val chatViewModel: ChatViewModel by viewModels()
 
     @SuppressLint("RestrictedApi", "UnusedMaterial3ScaffoldPaddingParameter")
     @RequiresApi(Build.VERSION_CODES.N)
@@ -78,6 +80,7 @@ class MainActivity : ComponentActivity() {
                     ) {
                         Navigation(
                             notificationViewModel = notificationViewModel,
+                            chatViewModel = chatViewModel,
                             navController = navController,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -97,15 +100,23 @@ class MainActivity : ComponentActivity() {
         handleNotificationIntent(intent)
     }
     private fun handleNotificationIntent(intent: Intent) {
-        val type = intent.getStringExtra(FcmKeys.TYPE)
+        val chatRequestId = intent.getLongExtra(FcmKeys.CHAT_REQUEST_ID, -1L)
+        val extraJson = intent.getStringExtra(FcmKeys.EXTRA_JSON) ?: ""
 
-        type?.let {
-            val pending = PendingNotification(
-                notificationId = intent.getLongExtra(FcmKeys.NOTIFICATION_ID,0),
-                type = type,
-                extraJson = intent.getStringExtra(FcmKeys.EXTRA_JSON)?:""
-            )
-            notificationViewModel.setPending(pending)
+        if (chatRequestId != -1L) {
+            // 채팅 요청 알림 클릭으로 진입한 경우
+            chatViewModel.setChatRequestPending()
+            intent.removeExtra(FcmKeys.CHAT_REQUEST_ID)
+            intent.removeExtra(FcmKeys.EXTRA_JSON)
+            return
         }
+
+        val type = intent.getStringExtra(FcmKeys.TYPE) ?: return
+        val pending = PendingNotification(
+            notificationId = intent.getLongExtra(FcmKeys.NOTIFICATION_ID, 0L),
+            type = type,
+            extraJson = extraJson
+        )
+        notificationViewModel.setPending(pending)
     }
 }

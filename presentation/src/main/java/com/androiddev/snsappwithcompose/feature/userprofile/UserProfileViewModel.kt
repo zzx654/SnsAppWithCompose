@@ -6,18 +6,24 @@ import androidx.navigation.toRoute
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.androiddev.domain.model.MediaPost
+import com.androiddev.domain.use_case.chat.ChatUseCases
 import com.androiddev.domain.use_case.postlist.GetPostsUseCases
 import com.androiddev.domain.use_case.user.UserUseCases
+import com.androiddev.snsappwithcompose.R
+import com.androiddev.snsappwithcompose.common.base.UiEvent
 import com.androiddev.snsappwithcompose.common.navigation.component.Screen
+import com.androiddev.snsappwithcompose.common.util.UiText
 import com.androiddev.snsappwithcompose.feature.home.BasePostsViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class UserProfileViewModel @Inject constructor(
     private val userUseCases: UserUseCases,
     private val getPostsUseCases: GetPostsUseCases,
+    private val chatUseCases: ChatUseCases,
     savedStateHandle: SavedStateHandle
 ) :BasePostsViewModel() {
     val args: Screen.UserProfileScreen = savedStateHandle.toRoute<Screen.UserProfileScreen>()
@@ -48,6 +54,28 @@ class UserProfileViewModel @Inject constructor(
             UserContent.VIDEO -> videoPostsDataStream
             UserContent.HOME -> error("HOME 탭은 MediaPosts를 지원하지 않습니다.")
         }
+    }
+
+    fun onEvent(event: UserProfileEvent) {
+        when(event) {
+            UserProfileEvent.RequestChat -> {
+                viewModelScope.launch {
+                    chatUseCases.createChatRequest(targetUserId = args.userId).collect { result ->
+                        result.handle(
+                            onSuccess = { exist ->
+                                if(!exist)
+                                setEvent(
+                                    UiEvent.ShowToast(UiText.StringResource(R.string.chat_request_complete))
+                                )
+                            }
+                        )
+                    }
+
+                }
+            }
+        }
+
+
     }
 
 }

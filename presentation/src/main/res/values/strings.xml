@@ -145,6 +145,12 @@
     <string name="profile_dialog_gender">성별: %1$s</string>
     <string name="profile_dialog_birth">출생: %1$d</string>
 
+    <string name="chat_request_count">%1$d >"</string>
+    <string name="chat_request"></string>
+
+    <string name="chat_request_complete">채팅요청이 완료되었습니다</string>
+
+
 
 
 
